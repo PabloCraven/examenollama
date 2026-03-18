@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestor Tienda</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand">Gestor Tienda</span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button class="btn btn-outline-light btn-sm" type="submit">Cerrar Sesión</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Catálogo de Items</h2>
+        <div class="d-flex gap-2">
+            <form th:action="@{/Item/buscar}" method="get" class="d-flex gap-1">
+                <input type="text" name="id" class="form-control form-control-sm" placeholder="ID exacto..." style="width: 200px;">
+                <button type="submit" class="btn btn-secondary btn-sm">Buscar</button>
+            </form>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevo">
+                + Añadir Item
+            </button>
+        </div>
+    </div>
+
+    <table class="table table-striped table-hover shadow-sm bg-white align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Precio</th>
+            <th>Categoría</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${Item}">
+            <td th:text="${i.id}" class="text-muted small"></td>
+            <td th:text="${i.title}" class="fw-bold"></td>
+            <td th:text="${i.price} + ' €'"></td>
+            <td th:text="${i.category}"></td>
+            <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" th:data-bs-target="'#detailModal' + ${i.id}">
+                        Ver Detalle
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" th:data-bs-target="'#editModal' + ${i.id}">
+                        Editar
+                    </button>
+                    <form th:action="@{/Item/eliminar/{id}(id=${i.id})}" method="post" onsubmit="return confirm('¿Eliminar?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Borrar</button>
+                    </form>
+                </div>
+
+                <div class="modal fade" th:id="'detailModal' + ${i.id}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content text-start">
+                            <div class="modal-header">
+                                <h5 class="modal-title" th:text="${i.title}"></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-4 text-center">
+                                        <img th:src="${i.image}" class="img-fluid rounded shadow-sm mb-3" alt="Imagen del producto" onerror="this.src='https://via.placeholder.com/200'">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <p><strong>ID:</strong> <span th:text="${i.id}"></span></p>
+                                        <p><strong>Categoría:</strong> <span class="badge bg-secondary" th:text="${i.category}"></span></p>
+                                        <p><strong>Precio:</strong> <span class="text-success fw-bold" th:text="${i.price} + ' €'"></span></p>
+                                        <p><strong>Descripción:</strong></p>
+                                        <p class="text-muted" th:text="${i.description}"></p>
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <p><strong>Fabricante:</strong> <span th:text="${i.manufacturer}"></span></p>
+                                                <p><strong>EAN:</strong> <span th:text="${i.EAN}"></span></p>
+                                                <p><strong>Color:</strong> <span th:text="${i.color}"></span></p>
+                                            </div>
+                                            <div class="col-6">
+                                                <p><strong>Stock:</strong> <span th:text="${i.count}"></span> unidades</p>
+                                                <p><strong>Valoración:</strong> <span th:text="${i.rate}"></span> / 5</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" th:id="'editModal' + ${i.id}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content text-start">
+                            <form th:action="@{/Item/editar/{id}(id=${i.id})}" method="post">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Editar Item</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3"><label>Título</label><input type="text" name="title" class="form-control" th:value="${i.title}" required></div>
+                                    <div class="mb-3"><label>Precio</label><input type="number" step="0.01" name="price" class="form-control" th:value="${i.price}" required></div>
+                                    <div class="mb-3"><label>Categoría</label><input type="text" name="category" class="form-control" th:value="${i.category}" required></div>
+                                    <div class="mb-3"><label>Descripción</label><textarea name="description" class="form-control" th:text="${i.description}"></textarea></div>
+                                    <div class="row">
+                                        <div class="col-6 mb-3"><label>Stock</label><input type="number" name="count" class="form-control" th:value="${i.count}"></div>
+                                        <div class="col-6 mb-3"><label>Nota</label><input type="number" step="0.1" name="rate" class="form-control" th:value="${i.rate}"></div>
+                                    </div>
+                                    <div class="mb-3"><label>Color</label><input type="text" name="color" class="form-control" th:value="${i.color}"></div>
+                                    <div class="row">
+                                        <div class="col-6 mb-3"><label>EAN</label><input type="text" name="EAN" class="form-control" th:value="${i.EAN}"></div>
+                                        <div class="col-6 mb-3"><label>Fabricante</label><input type="text" name="manufacturer" class="form-control" th:value="${i.manufacturer}"></div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">Actualizar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${Item == null}" class="alert alert-info text-center">
+        No hay datos. <a th:href="@{/}">Cargar catálogo</a>.
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/Item/guardar}" method="post">
+                <div class="modal-header"><h5>Nuevo Item</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-2"><label>Título</label><input type="text" name="title" class="form-control" required></div>
+                    <div class="mb-2"><label>Precio</label><input type="number" step="0.01" name="price" class="form-control" required></div>
+                    <div class="mb-2"><label>Categoría</label><input type="text" name="category" class="form-control" required></div>
+                    <div class="mb-2"><label>Descripción</label><textarea name="description" class="form-control"></textarea></div>
+                    <div class="row">
+                        <div class="col-6 mb-2"><label>Stock</label><input type="number" name="count" class="form-control"></div>
+                        <div class="col-6 mb-2"><label>Nota</label><input type="number" step="0.1" name="rate" class="form-control"></div>
+                    </div>
+                    <div class="mb-2"><label>Imagen URL</label><input type="text" name="image" class="form-control"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Guardar Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
